@@ -123,6 +123,7 @@ export async function stampDocumentPDF({
   issuedDate = "",
   receivedBy = "",
   fileMappings = [],
+  customFields = [],
 }) {
   try {
     const pdfBytes = fs.readFileSync(inputPath);
@@ -149,7 +150,9 @@ export async function stampDocumentPDF({
     const stampText = issuanceNumber || "ISS-2026-000001";
     const blackColor = rgb(0, 0, 0);
 
-    const isBpr = (documentType || "").toUpperCase() === "BPR";
+    const docTypeUpper = (documentType || "").toUpperCase();
+    const isBmrOrBpr = docTypeUpper === "BMR" || docTypeUpper === "BPR";
+    const isBpr = docTypeUpper === "BPR";
 
     const batchX = isBpr ? 179 : 158;
     const batchY = 134;
@@ -172,6 +175,8 @@ export async function stampDocumentPDF({
     const receivedDateX = isBpr ? 458 : 460;
     const receivedDateY = isBpr ? 426 : 410;
 
+    const hasFileMappings = Array.isArray(fileMappings) && fileMappings.length > 0;
+
     // 1. Stamp Top-Right Header Margin Box on EVERY page
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i];
@@ -179,69 +184,65 @@ export async function stampDocumentPDF({
       // Header stamp box in top margin
       drawHeaderStampBox(page, stampText, regularFont, 10, blackColor);
 
-      // Populate Batch Number on Page 2 to N with template preset coordinates
-      if (i > 0 && batchNumber) {
+      // If no explicit fileMappings provided, stamp Batch Number on Pages 2..N for BMR/BPR
+      if (!hasFileMappings && isBmrOrBpr && i > 0 && batchNumber) {
         drawStampedText(page, batchNumber, batchX, batchY, regularFont, 11, blackColor);
       }
     }
 
-    // 2. Stamp Page 1 Core Field Values (Strict Rotation-Aware Orientation)
-    if (pages.length > 0) {
+    // 2. If explicit fileMappings were NOT supplied from interactive editor, apply preset BMR/BPR coordinates
+    if (!hasFileMappings && isBmrOrBpr && pages.length > 0) {
       const page1 = pages[0];
       const effIssuedDate = issuedDate || new Date().toISOString().split("T")[0];
 
-      // Batch Number
-      if (batchNumber) {
-        drawStampedText(page1, batchNumber, batchX, batchY, regularFont, 11, blackColor);
-      }
-
-      // Mfg Date
-      if (mfgDate) {
-        drawStampedText(page1, mfgDate, mfgX, mfgY, regularFont, 11, blackColor);
-      }
-
-      // Exp Date
-      if (expiryDate) {
-        drawStampedText(page1, expiryDate, expX, expY, regularFont, 11, blackColor);
-      }
-
-      // Issued By
-      if (issuedBy) {
-        drawStampedText(page1, issuedBy, issuedByX, issuedByY, regularFont, 10, blackColor);
-      }
-
-      // Issued Date
+      if (batchNumber) drawStampedText(page1, batchNumber, batchX, batchY, regularFont, 11, blackColor);
+      if (mfgDate) drawStampedText(page1, mfgDate, mfgX, mfgY, regularFont, 11, blackColor);
+      if (expiryDate) drawStampedText(page1, expiryDate, expX, expY, regularFont, 11, blackColor);
+      if (issuedBy) drawStampedText(page1, issuedBy, issuedByX, issuedByY, regularFont, 10, blackColor);
       drawStampedText(page1, effIssuedDate, issuedDateX, issuedDateY, regularFont, 10, blackColor);
-
-      // Received By
-      if (receivedBy) {
-        drawStampedText(page1, receivedBy, receivedByX, receivedByY, regularFont, 10, blackColor);
-      }
-
-      // Received Date
+      if (receivedBy) drawStampedText(page1, receivedBy, receivedByX, receivedByY, regularFont, 10, blackColor);
       drawStampedText(page1, effIssuedDate, receivedDateX, receivedDateY, regularFont, 10, blackColor);
     }
 
-    // 3. Apply Custom Dynamic Mapped Fields (Strict Rotation-Aware Orientation)
-    if (fileMappings && fileMappings.length > 0) {
+    // 3. Apply All Mapped Fields from Interactive Editor (respecting moved/resized positions)
+    if (hasFileMappings) {
       for (const map of fileMappings) {
         const pageIdx = map.pageIndex || 0;
         if (pageIdx < pages.length) {
           const page = pages[pageIdx];
           const val = map.value || "";
 
-          if (["f_b0", "f_m1", "f_e1", "f_i1", "f_d1", "f_r1", "f_rd1"].includes(map.id)) {
-            continue;
-          }
-
-          if (val && val.trim().length > 0) {
+          if (val && String(val).trim().length > 0) {
             drawStampedText(
               page,
-              val,
-              map.x + 4,
-              map.y,
+              String(val),
+              (map.x || 0) + 2,
+              map.y || 0,
               map.isBold ? boldFont : regularFont,
-              map.fontSize || 10,
+              map.fontSize || 11,
+              blackColor
+            );
+          }
+        }
+      }
+    }
+
+    // 4. Apply Custom Fields Added by QA Admin in Interactive Editor
+    if (Array.isArray(customFields) && customFields.length > 0) {
+      for (const cf of customFields) {
+        const pageIdx = cf.pageIndex || 0;
+        if (pageIdx < pages.length) {
+          const page = pages[pageIdx];
+          const val = cf.value || "";
+
+          if (val && String(val).trim().length > 0) {
+            drawStampedText(
+              page,
+              String(val),
+              (cf.x || 0) + 2,
+              cf.y || 0,
+              cf.isBold ? boldFont : regularFont,
+              cf.fontSize || 11,
               blackColor
             );
           }

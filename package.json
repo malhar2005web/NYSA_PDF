@@ -1,0 +1,73 @@
+{
+  "name": "nysa-bmr-bpr-desktop",
+  "version": "1.0.0",
+  "description": "Nysa Biomed Controlled BMR/BPR Desktop System",
+  "main": "electron/main.js",
+  "author": "Nysa Biomed Pvt. Ltd.",
+  "scripts": {
+    "start": "electron electron/main.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:portable": "electron-builder --win portable",
+    "dist:nsis": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^26.4.0"
+  },
+  "build": {
+    "appId": "com.nysabiomed.bmrbpr",
+    "productName": "Nysa-Biomed-Controlled-BMR-BPR",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "backend/node_modules",
+        "to": "backend/node_modules"
+      },
+      {
+        "from": "frontend/dist",
+        "to": "frontend/dist",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "frontend/public",
+        "to": "frontend/public",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nysa Biomed BMR-BPR",
+      "artifactName": "${productName}-Setup.exe"
+    }
+  }
+}

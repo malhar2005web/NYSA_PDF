@@ -3,10 +3,12 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import path from "path";
 import fs from "fs";
+import os from "os";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 
 import { initDB } from "./db/index.js";
+import { startCloudflareTunnel, getTunnelInfo } from "./services/tunnelService.js";
 import authRoutes from "./routes/authRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
 import printRoutes from "./routes/printRoutes.js";
@@ -56,6 +58,32 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
 });
 
+// Cloudflare Public Tunnel Info Endpoint (Works across any Wi-Fi / Internet)
+app.get("/api/v1/system/network-info", (req, res) => {
+  const info = getTunnelInfo();
+  if (!info.publicUrl && info.status !== "starting") {
+    startCloudflareTunnel(PORT);
+  }
+  res.status(200).json({
+    publicUrl: info.publicUrl,
+    tunnelStatus: info.status,
+    error: info.error,
+    port: PORT,
+  });
+});
+
+// Serve Frontend Production Build if present
+const frontendDist = process.env.FRONTEND_DIST || path.join(__dirname, "../frontend/dist");
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
+      return next();
+    }
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error("Unhandled API Error:", err);
@@ -65,8 +93,9 @@ app.use((err, req, res, next) => {
 // Start Server after Database Initialization
 initDB()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`🚀 Pharma BMR/BPR Backend Server running on http://localhost:${PORT}`);
+      startCloudflareTunnel(PORT);
     });
   })
   .catch((err) => {

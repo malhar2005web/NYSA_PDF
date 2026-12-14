@@ -3,6 +3,9 @@ backend/node_modules/
 frontend/node_modules/
 frontend/dist/
 backend/uploads/
+backend/temp_uploads/
+backend/bin/*.exe
+release/
 backu/
 *.pdf
 .env

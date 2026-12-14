@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import {
   FileText, Upload, Printer, AlertTriangle, CheckCircle, Clock, Search,
   Filter, Eye, Edit3, Send, ShieldAlert, ChevronRight, FileCheck, Plus, XCircle, User,
-  Download, FileSpreadsheet
+  Download, FileSpreadsheet, Share2, Mail
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { UploadModal } from "../components/UploadModal";
@@ -10,6 +10,7 @@ import { DocumentViewerModal } from "../components/DocumentViewerModal";
 import { ReviewReprintModal } from "../components/ReprintModal";
 import { BatchAuditTimeline } from "../components/BatchAuditTimeline";
 import { RBACManagement } from "../components/RBACManagement";
+import { ShareDocumentModal } from "../components/ShareDocumentModal";
 import { generateRegisterPDF, generateRegisterCSV } from "../utils/generateRegisterPDF";
 
 function renderStatusBadge(statusRaw) {
@@ -125,6 +126,8 @@ export function QADashboard() {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [selectedReprintReq, setSelectedReprintReq] = useState(null);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [selectedShareDoc, setSelectedShareDoc] = useState(null);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   // Filters & Search
   const [searchTerm, setSearchTerm] = useState("");
@@ -137,6 +140,20 @@ export function QADashboard() {
     fetchReprintRequests();
     if (activeTab === "audit") fetchAuditLogs();
   }, [activeTab]);
+
+  useEffect(() => {
+    if (documents.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      const targetDocId = params.get("docId");
+      if (targetDocId) {
+        const match = documents.find(d => String(d.id) === String(targetDocId));
+        if (match) {
+          setSelectedDoc(match);
+          setIsViewerOpen(true);
+        }
+      }
+    }
+  }, [documents]);
 
   async function fetchDocuments() {
     try {
@@ -562,17 +579,43 @@ export function QADashboard() {
                     <td>
                       {renderStatusBadge(doc.status)}
                     </td>
-                    <td style={{ textAlign: "center" }}>
-                      <button
-                        onClick={() => {
-                          setSelectedDoc(doc);
-                          setIsViewerOpen(true);
-                        }}
-                        className="btn-secondary"
-                      >
-                        <Eye size={13} />
-                        View
-                      </button>
+                    <td style={{ textAlign: "center", whiteSpace: "nowrap" }}>
+                      <div style={{ display: "inline-flex", gap: "0.35rem" }}>
+                        <button
+                          onClick={() => {
+                            setSelectedDoc(doc);
+                            setIsViewerOpen(true);
+                          }}
+                          className="btn-secondary"
+                          style={{ padding: "0.25rem 0.55rem", fontSize: "0.75rem" }}
+                        >
+                          <Eye size={13} />
+                          View
+                        </button>
+                        <button
+                          onClick={() => {
+                            setSelectedShareDoc(doc);
+                            setIsShareOpen(true);
+                          }}
+                          style={{
+                            padding: "0.25rem 0.55rem",
+                            fontSize: "0.75rem",
+                            background: "#E6F4F1",
+                            color: "#0F766E",
+                            border: "1px solid #A7F3D0",
+                            borderRadius: "6px",
+                            fontWeight: 700,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "3px",
+                            cursor: "pointer",
+                            transition: "all 0.15s ease"
+                          }}
+                        >
+                          <Share2 size={12} />
+                          Share
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -661,6 +704,10 @@ export function QADashboard() {
           showToast(`Document issued & assigned: ${num}`);
           fetchDocuments();
           fetchRequisitions();
+          if (data?.document) {
+            setSelectedShareDoc(data.document);
+            setIsShareOpen(true);
+          }
         }}
       />
 
@@ -678,6 +725,16 @@ export function QADashboard() {
         onSuccess={(msg) => {
           showToast(msg);
           fetchReprintRequests();
+          fetchDocuments();
+        }}
+      />
+
+      <ShareDocumentModal
+        document={selectedShareDoc}
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        onStatusUpdate={(docId, newStatus) => {
+          showToast(`Mail trigger logged. Document #${docId} marked as ${newStatus}`);
           fetchDocuments();
         }}
       />

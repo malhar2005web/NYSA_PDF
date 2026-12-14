@@ -12,7 +12,7 @@ export function DocumentViewerModal({ document: doc, isOpen, onClose, onRefresh,
   const { user } = useAuth();
   const [numPages, setNumPages] = useState(78);
   const [currentPage, setCurrentPage] = useState(1);
-  const [scale, setScale] = useState(1.4);
+  const [scale, setScale] = useState(1.1);
 
   const [printing, setPrinting] = useState(false);
   const [msg, setMsg] = useState("");
@@ -336,106 +336,108 @@ export function DocumentViewerModal({ document: doc, isOpen, onClose, onRefresh,
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "#FBF9F5", display: "flex", flexDirection: "column" }}>
       {/* NYSA BIOMED TEAL GRADIENT HEADER TOOLBAR */}
-      <div style={{ background: "linear-gradient(135deg, #0F766E, #0E7490)", borderBottom: "1px solid #0D9488", padding: "0.75rem 1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", color: "white" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.18)", color: "white", padding: "0.4rem 0.85rem", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem", border: "1px solid rgba(255,255,255,0.25)" }}>
-            <ArrowLeft size={16} />
-            Back to Dashboard
+      <div style={{ background: "linear-gradient(135deg, #0F766E, #0E7490)", borderBottom: "1px solid #0D9488", padding: "0.5rem 0.9rem", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", color: "white" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", minWidth: 0, maxWidth: "460px" }}>
+          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.18)", color: "white", padding: "0.35rem 0.65rem", borderRadius: "7px", fontSize: "0.78rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.3rem", border: "1px solid rgba(255,255,255,0.25)", whiteSpace: "nowrap", flexShrink: 0 }}>
+            <ArrowLeft size={14} />
+            Back
           </button>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <span style={{ color: "#E0F2FE", fontSize: "0.85rem", fontWeight: 800, fontFamily: "monospace" }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "nowrap" }}>
+              <span style={{ color: "#E0F2FE", fontSize: "0.76rem", fontWeight: 800, fontFamily: "monospace", whiteSpace: "nowrap" }}>
                 {doc.issuance_number}
               </span>
-              <h3 style={{ color: "white", fontSize: "1.08rem", fontWeight: 800 }}>
+              <h3 style={{ color: "white", fontSize: "0.92rem", fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {doc.document_name}
               </h3>
               <span style={{
                 background: "rgba(255,255,255,0.2)",
                 color: "#99F6E4",
                 border: "1px solid rgba(255,255,255,0.3)",
-                padding: "0.15rem 0.5rem",
+                padding: "0.1rem 0.45rem",
                 borderRadius: "9999px",
-                fontSize: "0.72rem",
+                fontSize: "0.68rem",
                 fontWeight: 800,
+                whiteSpace: "nowrap"
               }}>
                 {doc.status}
               </span>
             </div>
-            <p style={{ fontSize: "0.76rem", color: "#CCFBF1", marginTop: "2px", fontWeight: 500 }}>
-              Batch: <strong style={{ color: "#FFFFFF" }}>{doc.batch_number}</strong> | Mfg: {doc.mfg_date} | Exp: {doc.expiry_date} | Issued By: {doc.issued_by || "Dr. Rajesh Sharma (QA Lead)"}
+            <p style={{ fontSize: "0.7rem", color: "#CCFBF1", marginTop: "2px", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              Batch: <strong style={{ color: "#FFFFFF" }}>{doc.batch_number}</strong> | Mfg: {doc.mfg_date} | Exp: {doc.expiry_date}
             </p>
           </div>
         </div>
 
         {/* PAGE NAVIGATION & ZOOM CONTROLS */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", background: "rgba(0,0,0,0.18)", padding: "0.35rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.15)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", background: "rgba(0,0,0,0.18)", padding: "0.28rem 0.6rem", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.15)", flexShrink: 0 }}>
           <button
             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
             style={{ color: "white", opacity: currentPage <= 1 ? 0.4 : 1, cursor: currentPage <= 1 ? "default" : "pointer" }}
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={16} />
           </button>
-          <span style={{ color: "white", fontSize: "0.85rem", fontWeight: 800 }}>
-            Page {currentPage} of {numPages}
+          <span style={{ color: "white", fontSize: "0.76rem", fontWeight: 800, whiteSpace: "nowrap" }}>
+            {currentPage} / {numPages}
           </span>
           <button
             onClick={() => setCurrentPage(p => Math.min(numPages, p + 1))}
             disabled={currentPage >= numPages}
             style={{ color: "white", opacity: currentPage >= numPages ? 0.4 : 1, cursor: currentPage >= numPages ? "default" : "pointer" }}
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={16} />
           </button>
 
-          <div style={{ width: "1px", height: "18px", background: "rgba(255,255,255,0.3)", margin: "0 0.25rem" }} />
+          <div style={{ width: "1px", height: "16px", background: "rgba(255,255,255,0.3)", margin: "0 0.15rem" }} />
 
-          <button onClick={() => setScale(s => Math.max(0.8, s - 0.15))} style={{ color: "white" }}>
-            <ZoomOut size={16} />
+          <button onClick={() => setScale(s => Math.max(0.7, s - 0.1))} style={{ color: "white" }}>
+            <ZoomOut size={14} />
           </button>
-          <span style={{ color: "#99F6E4", fontSize: "0.82rem", fontWeight: 800 }}>
+          <span style={{ color: "#99F6E4", fontSize: "0.76rem", fontWeight: 800, whiteSpace: "nowrap" }}>
             {Math.round(scale * 100)}%
           </span>
-          <button onClick={() => setScale(s => Math.min(2.5, s + 0.15))} style={{ color: "white" }}>
-            <ZoomIn size={16} />
+          <button onClick={() => setScale(s => Math.min(2.5, s + 0.1))} style={{ color: "white" }}>
+            <ZoomIn size={14} />
           </button>
-          <button onClick={() => setScale(1.4)} style={{ color: "white", display: "flex", alignItems: "center", gap: "3px", fontSize: "0.75rem", background: "rgba(255,255,255,0.2)", padding: "2px 8px", borderRadius: "6px", fontWeight: 700 }} title="Fit Page Width">
-            <Maximize size={12} /> Fit Width
+          <button onClick={() => setScale(1.1)} style={{ color: "white", display: "flex", alignItems: "center", gap: "2px", fontSize: "0.72rem", background: "rgba(255,255,255,0.2)", padding: "2px 6px", borderRadius: "5px", fontWeight: 700, whiteSpace: "nowrap" }} title="Reset Fit View">
+            <Maximize size={11} /> Fit
           </button>
         </div>
 
         {/* PRINT / REPRINT / QA AUDIT ACTIONS */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
           {isProduction ? (
             canPrint ? (
               <button
                 onClick={handlePrint}
                 disabled={printing}
                 style={{
-                  padding: "0.6rem 1.4rem",
+                  padding: "0.45rem 0.95rem",
                   background: "#10B981",
                   color: "white",
-                  borderRadius: "8px",
+                  borderRadius: "7px",
                   fontWeight: 800,
-                  fontSize: "0.85rem",
-                  boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)",
+                  fontSize: "0.8rem",
+                  boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
                   display: "flex",
                   alignItems: "center",
-                  gap: "0.4rem"
+                  gap: "0.35rem",
+                  whiteSpace: "nowrap"
                 }}
               >
-                <Printer size={17} />
+                <Printer size={15} />
                 {printing ? "Printing..." : "Print Document"}
               </button>
             ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "#EF4444", background: "#FEE2E2", padding: "0.4rem 0.75rem", borderRadius: "8px", border: "1px solid #FCA5A5" }}>
-                  <Lock size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
-                  Print Locked (1/1 Used)
+              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#EF4444", background: "#FEE2E2", padding: "0.35rem 0.6rem", borderRadius: "7px", border: "1px solid #FCA5A5", whiteSpace: "nowrap" }}>
+                  <Lock size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: "3px" }} />
+                  Locked (1/1)
                 </span>
-                <button onClick={() => onRequestReprint(doc)} className="btn-tiffany">
-                  <RefreshCcw size={16} />
-                  Request Reprint
+                <button onClick={() => onRequestReprint(doc)} className="btn-tiffany" style={{ padding: "0.42rem 0.75rem", fontSize: "0.76rem", whiteSpace: "nowrap" }}>
+                  <RefreshCcw size={14} />
+                  Reprint
                 </button>
               </div>
             )
@@ -447,54 +449,42 @@ export function DocumentViewerModal({ document: doc, isOpen, onClose, onRefresh,
 
             if (hasAssignedRecipient) {
               return (
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#FEF08A", background: "rgba(245, 158, 11, 0.2)", padding: "0.45rem 0.85rem", borderRadius: "8px", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
-                    <Send size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />
-                    Sent to: {recipientName} (Print Active on Recipient Side Only)
+                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <span style={{ fontSize: "0.74rem", fontWeight: 800, color: "#FEF08A", background: "rgba(245, 158, 11, 0.2)", padding: "0.4rem 0.7rem", borderRadius: "7px", border: "1px solid rgba(245, 158, 11, 0.4)", whiteSpace: "nowrap" }}>
+                    Sent to: {recipientName} (Print on Recipient Side)
                   </span>
                 </div>
               );
             }
 
             return (
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <button
                   onClick={handlePrint}
                   disabled={printing}
                   style={{
-                    padding: "0.6rem 1.4rem",
+                    padding: "0.45rem 0.95rem",
                     background: "#10B981",
                     color: "white",
-                    borderRadius: "8px",
+                    borderRadius: "7px",
                     fontWeight: 800,
-                    fontSize: "0.85rem",
-                    boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)",
+                    fontSize: "0.8rem",
+                    boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
                     display: "flex",
                     alignItems: "center",
-                    gap: "0.4rem"
+                    gap: "0.35rem",
+                    whiteSpace: "nowrap"
                   }}
                 >
-                  <Printer size={17} />
-                  {printing ? "Printing..." : "Print Document (QA Direct)"}
+                  <Printer size={15} />
+                  {printing ? "Printing..." : "Print Document (QA)"}
                 </button>
-                <span style={{
-                  fontSize: "0.74rem",
-                  fontWeight: 800,
-                  color: "#99F6E4",
-                  background: "rgba(255,255,255,0.18)",
-                  padding: "0.45rem 0.75rem",
-                  borderRadius: "8px",
-                  border: "1px solid rgba(255,255,255,0.25)",
-                  letterSpacing: "0.02em"
-                }}>
-                  QA Direct Print Mode
-                </span>
               </div>
             );
           })()}
 
-          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.2)", padding: "0.45rem", borderRadius: "50%", color: "white", border: "1px solid rgba(255,255,255,0.3)" }}>
-            <X size={18} />
+          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.2)", padding: "0.4rem", borderRadius: "50%", color: "white", border: "1px solid rgba(255,255,255,0.3)", flexShrink: 0 }}>
+            <X size={16} />
           </button>
         </div>
       </div>

@@ -16,7 +16,7 @@ export function PDFSejdaEditor({
 }) {
   const [numPages, setNumPages] = useState(78);
   const [currentPage, setCurrentPage] = useState(1);
-  const [scale, setScale] = useState(1.4);
+  const [scale, setScale] = useState(1.1);
 
   // Editable Issuance Number State
   const [issuanceNumber, setIssuanceNumber] = useState(initialIssuanceNumber || "ISS-2026-0802-004");
@@ -277,31 +277,31 @@ export function PDFSejdaEditor({
       style={{ position: "fixed", inset: 0, zIndex: 200, background: "#FBF9F5", display: "flex", flexDirection: "column" }}
     >
       {/* NYSA BIOMED TEAL GRADIENT HEADER TOOLBAR */}
-      <div style={{ background: "linear-gradient(135deg, #0F766E, #0E7490)", borderBottom: "1px solid #0D9488", padding: "0.75rem 1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", color: "white" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.15)", color: "white", padding: "0.4rem 0.85rem", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem", border: "1px solid rgba(255,255,255,0.25)" }}>
-            <ArrowLeft size={16} />
+      <div style={{ background: "linear-gradient(135deg, #0F766E, #0E7490)", borderBottom: "1px solid #0D9488", padding: "0.5rem 0.9rem", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", color: "white" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", minWidth: 0 }}>
+          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.15)", color: "white", padding: "0.35rem 0.65rem", borderRadius: "7px", fontSize: "0.78rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.3rem", border: "1px solid rgba(255,255,255,0.25)", whiteSpace: "nowrap", flexShrink: 0 }}>
+            <ArrowLeft size={14} />
             Back
           </button>
-          <div>
-            <h3 style={{ color: "white", fontSize: "1.1rem", fontWeight: 800, letterSpacing: "-0.2px" }}>
-              Nysa Biomed Pvt. Ltd. — Controlled BMR/BPR Document Editor
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ color: "white", fontSize: "0.92rem", fontWeight: 800, letterSpacing: "-0.2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              Controlled BMR/BPR Editor
             </h3>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "2px" }}>
-              <span style={{ color: "#E0F2FE", fontSize: "0.75rem", fontWeight: 600 }}>Stamp Number:</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginTop: "2px" }}>
+              <span style={{ color: "#E0F2FE", fontSize: "0.7rem", fontWeight: 600, whiteSpace: "nowrap" }}>Stamp:</span>
               <input
                 type="text"
                 value={issuanceNumber}
                 onChange={(e) => setIssuanceNumber(e.target.value)}
-                style={{ background: "rgba(255,255,255,0.2)", color: "#FFFFFF", border: "1px solid rgba(255,255,255,0.4)", borderRadius: "4px", padding: "1px 8px", fontSize: "0.78rem", fontWeight: 800, fontFamily: "monospace", width: "170px" }}
+                style={{ background: "rgba(255,255,255,0.2)", color: "#FFFFFF", border: "1px solid rgba(255,255,255,0.4)", borderRadius: "4px", padding: "1px 6px", fontSize: "0.74rem", fontWeight: 800, fontFamily: "monospace", width: "145px" }}
               />
             </div>
           </div>
         </div>
 
         {/* FONT STYLE & SIZE CONTROLS */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", background: "rgba(0,0,0,0.18)", padding: "0.35rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.15)" }}>
-          <Type size={16} style={{ color: "#99F6E4" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", background: "rgba(0,0,0,0.18)", padding: "0.28rem 0.55rem", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.15)", flexShrink: 0 }}>
+          <Type size={14} style={{ color: "#99F6E4" }} />
           <select
             value={selectedFontFamily}
             onChange={(e) => {
@@ -310,15 +310,15 @@ export function PDFSejdaEditor({
                 setFields(prev => prev.map(f => f.id === selectedFieldId ? { ...f, fontFamily: e.target.value } : f));
               }
             }}
-            style={{ background: "#0F766E", color: "white", border: "1px solid #14B8A6", borderRadius: "6px", padding: "0.25rem 0.5rem", fontSize: "0.8rem", fontWeight: 600 }}
+            style={{ background: "#0F766E", color: "white", border: "1px solid #14B8A6", borderRadius: "5px", padding: "0.2rem 0.35rem", fontSize: "0.74rem", fontWeight: 600 }}
           >
-            <option value="Helvetica, sans-serif">Helvetica (Sans-Serif)</option>
-            <option value="'Times New Roman', serif">Times New Roman (Serif)</option>
-            <option value="'Courier New', monospace">Courier (Monospace)</option>
+            <option value="Helvetica, sans-serif">Helvetica</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier</option>
           </select>
 
           {/* Font Size Adjuster */}
-          <div style={{ display: "flex", alignItems: "center", gap: "2px", background: "#0F766E", borderRadius: "6px", border: "1px solid #14B8A6", padding: "2px 6px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "2px", background: "#0F766E", borderRadius: "5px", border: "1px solid #14B8A6", padding: "2px 4px" }}>
             <button
               onClick={() => {
                 const newSz = Math.max(8, (selectedField?.fontSize || selectedFontSize) - 1);
@@ -327,12 +327,12 @@ export function PDFSejdaEditor({
                   setFields(prev => prev.map(f => f.id === selectedFieldId ? { ...f, fontSize: newSz } : f));
                 }
               }}
-              style={{ color: "white", padding: "0 4px", fontSize: "0.8rem", fontWeight: 700 }}
+              style={{ color: "white", padding: "0 3px", fontSize: "0.74rem", fontWeight: 700 }}
               title="Decrease Font Size (A-)"
             >
               A-
             </button>
-            <span style={{ color: "#99F6E4", fontSize: "0.8rem", fontWeight: 800, padding: "0 4px" }}>
+            <span style={{ color: "#99F6E4", fontSize: "0.74rem", fontWeight: 800, padding: "0 3px" }}>
               {selectedField?.fontSize || selectedFontSize}px
             </span>
             <button
@@ -343,7 +343,7 @@ export function PDFSejdaEditor({
                   setFields(prev => prev.map(f => f.id === selectedFieldId ? { ...f, fontSize: newSz } : f));
                 }
               }}
-              style={{ color: "white", padding: "0 4px", fontSize: "0.8rem", fontWeight: 700 }}
+              style={{ color: "white", padding: "0 3px", fontSize: "0.74rem", fontWeight: 700 }}
               title="Increase Font Size (A+)"
             >
               A+
@@ -361,68 +361,69 @@ export function PDFSejdaEditor({
               background: selectedField?.isBold ? "#14B8A6" : "#0F766E",
               color: "white",
               border: "1px solid #14B8A6",
-              borderRadius: "6px",
-              padding: "0.25rem 0.6rem",
-              fontSize: "0.78rem",
+              borderRadius: "5px",
+              padding: "0.2rem 0.45rem",
+              fontSize: "0.74rem",
               fontWeight: 800,
               display: "flex",
               alignItems: "center",
-              gap: "3px"
+              gap: "2px"
             }}
             title="Toggle Bold Weight"
           >
-            <Bold size={13} />
+            <Bold size={12} />
             Bold
           </button>
         </div>
 
-        {/* Page Navigation & Large Fit View Zoom */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", background: "rgba(0,0,0,0.18)", padding: "0.35rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.15)" }}>
+        {/* Page Navigation & Zoom */}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", background: "rgba(0,0,0,0.18)", padding: "0.28rem 0.6rem", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.15)", flexShrink: 0 }}>
           <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage <= 1} style={{ color: "white", opacity: currentPage <= 1 ? 0.4 : 1 }}>
-            <ChevronLeft size={18} />
+            <ChevronLeft size={16} />
           </button>
-          <span style={{ color: "white", fontSize: "0.85rem", fontWeight: 800 }}>
-            Page {currentPage} of {numPages}
+          <span style={{ color: "white", fontSize: "0.76rem", fontWeight: 800, whiteSpace: "nowrap" }}>
+            {currentPage} / {numPages}
           </span>
           <button onClick={() => setCurrentPage(p => Math.min(numPages, p + 1))} disabled={currentPage >= numPages} style={{ color: "white", opacity: currentPage >= numPages ? 0.4 : 1 }}>
-            <ChevronRight size={18} />
+            <ChevronRight size={16} />
           </button>
 
-          <div style={{ width: "1px", height: "18px", background: "rgba(255,255,255,0.3)", margin: "0 0.25rem" }} />
+          <div style={{ width: "1px", height: "16px", background: "rgba(255,255,255,0.3)", margin: "0 0.15rem" }} />
 
-          <button onClick={() => setScale(s => Math.max(0.8, s - 0.15))} style={{ color: "white" }}>
-            <ZoomOut size={16} />
+          <button onClick={() => setScale(s => Math.max(0.7, s - 0.1))} style={{ color: "white" }}>
+            <ZoomOut size={14} />
           </button>
-          <span style={{ color: "#99F6E4", fontSize: "0.82rem", fontWeight: 800 }}>
+          <span style={{ color: "#99F6E4", fontSize: "0.76rem", fontWeight: 800, whiteSpace: "nowrap" }}>
             {Math.round(scale * 100)}%
           </span>
-          <button onClick={() => setScale(s => Math.min(2.5, s + 0.15))} style={{ color: "white" }}>
-            <ZoomIn size={16} />
+          <button onClick={() => setScale(s => Math.min(2.5, s + 0.1))} style={{ color: "white" }}>
+            <ZoomIn size={14} />
           </button>
-          <button onClick={() => setScale(1.4)} style={{ color: "white", display: "flex", alignItems: "center", gap: "3px", fontSize: "0.75rem", background: "rgba(255,255,255,0.2)", padding: "2px 8px", borderRadius: "6px", fontWeight: 700 }} title="Fit Page Width">
-            <Maximize size={12} /> Fit Width
+          <button onClick={() => setScale(1.1)} style={{ color: "white", display: "flex", alignItems: "center", gap: "2px", fontSize: "0.72rem", background: "rgba(255,255,255,0.2)", padding: "2px 6px", borderRadius: "5px", fontWeight: 700, whiteSpace: "nowrap" }} title="Reset Fit View">
+            <Maximize size={11} /> Fit
           </button>
         </div>
 
         {/* Actions */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
           <button
             onClick={() => setMappingMode(!mappingMode)}
             style={{
-              padding: "0.55rem 1rem",
-              borderRadius: "8px",
-              fontSize: "0.82rem",
+              padding: "0.42rem 0.75rem",
+              borderRadius: "7px",
+              fontSize: "0.76rem",
               fontWeight: 800,
               background: mappingMode ? "#F59E0B" : "rgba(255,255,255,0.18)",
               color: "white",
               display: "flex",
               alignItems: "center",
-              gap: "0.4rem",
-              border: "1px solid rgba(255,255,255,0.25)"
+              gap: "0.35rem",
+              border: "1px solid rgba(255,255,255,0.25)",
+              whiteSpace: "nowrap"
             }}
           >
-            <Sliders size={16} />
-            {mappingMode ? "Exit Field Mapping" : "Manual Field Mapping Mode"}
+            <Sliders size={14} />
+            {mappingMode ? "Exit Mapping" : "Field Mapping"}
           </button>
 
           {/* SAVE BUTTON */}
@@ -430,20 +431,21 @@ export function PDFSejdaEditor({
             onClick={handleSaveDocument}
             disabled={isSubmitting}
             style={{
-              padding: "0.6rem 1.4rem",
+              padding: "0.45rem 0.95rem",
               background: "#10B981",
               color: "white",
-              borderRadius: "8px",
+              borderRadius: "7px",
               fontWeight: 800,
-              fontSize: "0.85rem",
-              boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)",
+              fontSize: "0.8rem",
+              boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
               display: "flex",
               alignItems: "center",
-              gap: "0.4rem"
+              gap: "0.35rem",
+              whiteSpace: "nowrap"
             }}
           >
-            <Save size={16} />
-            {isSubmitting ? "Saving Document..." : "Save Document"}
+            <Save size={15} />
+            {isSubmitting ? "Saving..." : "Save Document"}
           </button>
         </div>
       </div>

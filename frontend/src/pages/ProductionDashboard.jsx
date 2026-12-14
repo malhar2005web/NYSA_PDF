@@ -116,6 +116,20 @@ export function ProductionDashboard() {
     fetchRequisitions();
   }, []);
 
+  useEffect(() => {
+    if (documents.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      const targetDocId = params.get("docId");
+      if (targetDocId) {
+        const match = documents.find(d => String(d.id) === String(targetDocId));
+        if (match) {
+          setSelectedDoc(match);
+          setIsViewerOpen(true);
+        }
+      }
+    }
+  }, [documents]);
+
   async function fetchReceivedDocuments() {
     try {
       const res = await fetch("/api/v1/documents");

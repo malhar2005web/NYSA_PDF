@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import * as pdfjsLib from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.js?url";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 /**
  * Unified PDF Canvas & Overlay Stage Component
@@ -30,6 +31,7 @@ export function PDFSejdaStage({
   const [loading, setLoading] = useState(true);
   const [pdfPageSize, setPdfPageSize] = useState({ width: 595, height: 842 });
   const canvasRef = useRef(null);
+  const renderTaskRef = useRef(null);
 
   useEffect(() => {
     if (!pdfUrl) return;
@@ -52,12 +54,12 @@ export function PDFSejdaStage({
 
       const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
       const doc = await loadingTask.promise;
-      setPdfDoc(doc);
-      onPageLoaded(doc.numPages);
 
       const page1 = await doc.getPage(1);
       const vp = page1.getViewport({ scale: 1.0 });
       setPdfPageSize({ width: vp.width, height: vp.height });
+      setPdfDoc(doc);
+      onPageLoaded(doc.numPages);
     } catch (e) {
       console.error("PDF Stage Load Error:", e);
     } finally {
@@ -66,12 +68,18 @@ export function PDFSejdaStage({
   }
 
   useEffect(() => {
-    if (!pdfDoc || !canvasRef.current) return;
+    if (loading || !pdfDoc || !canvasRef.current) return;
     renderPage(currentPage);
-  }, [pdfDoc, currentPage, scale]);
+  }, [pdfDoc, currentPage, scale, loading]);
 
   async function renderPage(pageNum) {
     try {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch (e) { }
+      }
+
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale });
 
@@ -82,12 +90,16 @@ export function PDFSejdaStage({
       canvas.width = viewport.width;
       canvas.height = viewport.height;
 
-      await page.render({
+      const renderTask = page.render({
         canvasContext: context,
         viewport: viewport,
-      }).promise;
+      });
+      renderTaskRef.current = renderTask;
+      await renderTask.promise;
     } catch (e) {
-      console.error("Render Error in PDF Stage:", e);
+      if (e?.name !== "RenderingCancelledException") {
+        console.error("Render Error in PDF Stage:", e);
+      }
     }
   }
 
